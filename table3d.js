@@ -4,11 +4,12 @@ if(!window.THREE)return;
 window.startBgCanvas=function(){}; // animasi latar lama dimatikan
 const W=1280,H=720,game=document.getElementById('game');
 const stage=document.createElement('div');stage.id='stage3d';game.prepend(stage);
-['chipBar','actRow','comboHint','gstat'].forEach(id=>{const e=document.getElementById(id);if(e)stage.appendChild(e)});
+const ui=document.createElement('div');ui.id='t3ui';game.appendChild(ui);
+['chipBar','actRow','comboHint','gstat'].forEach(id=>{const e=document.getElementById(id);if(e)ui.appendChild(e)});
 const R=new THREE.WebGLRenderer({antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;stage.appendChild(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0x0b0d0c);
 const C=new THREE.PerspectiveCamera(38,W/H,.1,100);const cam={t0:0,a:new THREE.Vector3(0,16,13),b:new THREE.Vector3(0,10,7.2)};C.position.copy(cam.b);C.lookAt(0,0,.9);let inGame=false;
-function fit(){const s=Math.min(innerWidth/W,innerHeight/H);stage.style.transform=`translate(-50%,-50%) scale(${s})`;R.setPixelRatio(Math.min(devicePixelRatio*s,2));R.setSize(W,H,false)}
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);stage.style.transform=ui.style.transform=`translate(-50%,-50%) scale(${s})`;R.setPixelRatio(Math.min(devicePixelRatio*s,2));R.setSize(W,H,false)}
 addEventListener('resize',fit);fit();
 S.add(new THREE.HemisphereLight(0xfff4e0,0x101410,.55));
 const L=new THREE.SpotLight(0xffe9c4,1.35,40,.8,.6,1);L.position.set(0,14,2);L.target.position.set(0,0,.5);L.castShadow=true;L.shadow.mapSize.set(1024,1024);L.shadow.bias=-.0004;S.add(L,L.target);
@@ -34,13 +35,13 @@ function tick(now){if(game.classList.contains('show')){for(let i=tw.length-1;i>=
 o.m.position.lerpVectors(o.a,o.b,e);o.m.position.y+=Math.sin(Math.PI*k)*o.arc;o.m.rotation.set(o.ra.x+(o.rb[0]-o.ra.x)*e,o.ra.y+(o.rb[1]-o.ra.y)*e,o.ra.z+(o.rb[2]-o.ra.z)*e);if(k==1)tw.splice(i,1)}if(cam.t0){const k=Math.min(1,(now-cam.t0)/1500),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;C.position.lerpVectors(cam.a,cam.b,e);C.lookAt(0,0,.9);if(k==1)cam.t0=0}R.render(S,C)}requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 let meshes={},hand=[];
-function lay(skip){const n=hand.length;hand.forEach((m,i)=>{if(m===skip)return;const t=i-(n-1)/2,k=t*t*.005-(m.userData.sel?.42:0);go(m,new THREE.Vector3(t*.44,.85+i*.007-.81*k,3.67+i*.0097+.58*k),[.95,-t*.045,0],380,m.userData.fresh?i*40:0);m.userData.fresh=0})}
+function lay(skip,st=0){const n=hand.length;hand.forEach((m,i)=>{if(m===skip)return;const t=i-(n-1)/2,k=t*t*.005-(m.userData.sel?.42:0);go(m,new THREE.Vector3(t*.44,.85+i*.007-.81*k,3.67+i*.0097+.58*k),[.95,-t*.045,0],380,st?i*st:(m.userData.fresh?i*40:0));m.userData.fresh=0})}
 const opp={1:[],2:[],3:[]},prev={},plateEls={};let pile=[],pileH=.03,comboKey='';
 const esc=t=>String(t).replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
-[0,1,2,3].forEach(r=>{const d=document.createElement('div');d.className='t3-plate t3-p'+r;stage.appendChild(d);plateEls[r]=d});
+[0,1,2,3].forEach(r=>{const d=document.createElement('div');d.className='t3-plate t3-p'+r;ui.appendChild(d);plateEls[r]=d});
 const rel=p=>(p-G.mySlot+4)%4;
-function layOpp(r){const a=opp[r],n=a.length;a.forEach((m,i)=>{const t=i-(n-1)/2,o=t*.17,y=.02+i*.012;
-  const pos=r==2?new THREE.Vector3(o,y,-3.8):new THREE.Vector3(r==1?-5.4:5.4,y,.2+(r==1?-o:o));go(m,pos,[0,(r==2?0:Math.PI/2)+t*.03,Math.PI])})}
+function layOpp(r,st=0,off=0){const a=opp[r],n=a.length;a.forEach((m,i)=>{const t=i-(n-1)/2,o=t*.17,y=.02+i*.012;
+  const pos=r==2?new THREE.Vector3(o,y,-3.8):new THREE.Vector3(r==1?-5.4:5.4,y,.2+(r==1?-o:o));go(m,pos,[0,(r==2?0:Math.PI/2)+t*.03,Math.PI],380,st?off+i*st:0)})}
 function toPile(ms){const a=(Math.random()-.5)*.8,ox=(Math.random()-.5)*.5,oz=(Math.random()-.5)*.4,n=ms.length;
   pile.forEach(l=>l.forEach(m=>m.material[2].color.multiplyScalar(.86)));
   ms.forEach((m,i)=>{m.material[2].color.setScalar(1);const lx=(i-(n-1)/2)*.27;go(m,new THREE.Vector3(ox+Math.cos(a)*lx,pileH+i*.012,.3+oz-Math.sin(a)*lx),[0,a+(Math.random()-.5)*.12,0],560,i*70,1.1)});
@@ -79,6 +80,11 @@ function sync(){
   if(!drag)lay();
   syncOpp(ms);
 }
+window.runSlideInDeal=function(h,onDone){try{sync();const all=[...hand,...opp[1],...opp[2],...opp[3]];
+  all.forEach((m,k)=>{stop(m);m.position.set(0,.05+k*.009,.3);m.rotation.set(0,0,Math.PI)});
+  const D=55;lay(null,D*4);[1,2,3].forEach(r=>layOpp(r,D*4,r*D));
+  const n=Math.max(hand.length,13);let c=0;const iv=setInterval(()=>{try{if(typeof SFX!=='undefined'&&SFX.cardDeal)SFX.cardDeal()}catch(e){}if(++c>=n)clearInterval(iv)},D*4);
+  setTimeout(onDone,n*D*4+450)}catch(err){console.error(err);onDone()}};
 const _rg=window.renderGame;window.renderGame=function(){const r=_rg.apply(this,arguments);try{sync()}catch(err){console.error(err)}return r};
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.9),hit=new THREE.Vector3();let drag=null;
 function aim(e){const b=R.domElement.getBoundingClientRect();mv.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mv,C)}

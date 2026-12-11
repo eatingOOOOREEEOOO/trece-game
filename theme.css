@@ -56,21 +56,22 @@ html,body{background:var(--t-bg)}
 .t3-av{width:40px;height:40px;border-radius:9px;background:#26302b;display:grid;place-items:center;font-weight:600;font-size:18px;color:var(--t-brass)}
 .t3-nm{font-size:15px;font-weight:600}.t3-ct{font-size:12px;color:var(--t-muted)}
 /* Tahap 2b+: kontrol di dalam kanvas, panel pemain sendiri, transisi */
-#game.show #stage3d{animation:t3fade .9s ease both}
+#game.show #stage3d,#game.show #t3ui{animation:t3fade .9s ease both}
 @keyframes t3fade{from{opacity:0}}
 #playerArea{pointer-events:none}#playerArea #powerBar{pointer-events:auto}
 #myplate,#btnReorder,#arrowRow,#playerArea>div:last-child{display:none!important}
 .t3-p0{left:24px;bottom:24px;min-width:200px}
-#stage3d #chipBar,#stage3d #actRow,#stage3d #comboHint,#stage3d #gstat{position:absolute;margin:0;font-family:'Outfit',sans-serif;letter-spacing:0;text-transform:none}
-#stage3d #chipBar,#stage3d #actRow{pointer-events:auto}
-#stage3d #chipBar{left:24px;bottom:96px;width:auto}
-#stage3d .chip-pill{display:flex;align-items:center;gap:8px;padding:9px 14px;background:rgba(18,20,23,.84);border:1px solid var(--t-line);border-radius:12px;font:500 13px 'Outfit',sans-serif;color:var(--t-muted);box-shadow:none}
-#stage3d .cp-ico{display:none}
-#stage3d .cp-val{font-size:16px;font-weight:600;color:var(--t-brass)}
-#stage3d .cp-bet{color:var(--t-muted)}#stage3d .cp-win{color:#9fc4a5}#stage3d .cp-sep{opacity:.4}
-#stage3d #actRow{right:28px;bottom:26px;display:flex;gap:10px;align-items:center}
-#stage3d .abtn{font:600 15px 'Outfit',sans-serif;letter-spacing:0;text-transform:none;padding:12px 28px;height:auto;min-width:0;border-radius:10px;border:1px solid rgba(184,148,90,.4);background:rgba(18,20,23,.84);color:var(--t-ivory);box-shadow:none}
-#stage3d .abtn-play{background:var(--t-brass);color:#16130e;border-color:var(--t-brass)}
-#stage3d .abtn:disabled{opacity:.35}
-#stage3d #comboHint{left:50%;bottom:34px;transform:translateX(-50%);font-size:14px;white-space:nowrap}
-#stage3d #gstat{left:50%;top:462px;transform:translateX(-50%);font-size:14px;font-weight:500;white-space:nowrap}
+#t3ui #chipBar,#t3ui #actRow,#t3ui #comboHint,#t3ui #gstat{position:absolute;margin:0;font-family:'Outfit',sans-serif;letter-spacing:0;text-transform:none}
+#t3ui #chipBar,#t3ui #actRow{pointer-events:auto}
+#t3ui #chipBar{left:24px;bottom:96px;width:auto}
+#t3ui .chip-pill{display:flex;align-items:center;gap:8px;padding:9px 14px;background:rgba(18,20,23,.84);border:1px solid var(--t-line);border-radius:12px;font:500 13px 'Outfit',sans-serif;color:var(--t-muted);box-shadow:none}
+#t3ui .cp-ico{display:none}
+#t3ui .cp-val{font-size:16px;font-weight:600;color:var(--t-brass)}
+#t3ui .cp-bet{color:var(--t-muted)}#t3ui .cp-win{color:#9fc4a5}#t3ui .cp-sep{opacity:.4}
+#t3ui #actRow{right:28px;bottom:26px;display:flex;gap:10px;align-items:center}
+#t3ui .abtn{font:600 15px 'Outfit',sans-serif;letter-spacing:0;text-transform:none;padding:12px 28px;height:auto;min-width:0;border-radius:10px;border:1px solid rgba(184,148,90,.4);background:rgba(18,20,23,.84);color:var(--t-ivory);box-shadow:none}
+#t3ui .abtn-play{background:var(--t-brass);color:#16130e;border-color:var(--t-brass)}
+#t3ui .abtn:disabled{opacity:.35}
+#t3ui #comboHint{left:50%;bottom:34px;transform:translateX(-50%);font-size:14px;white-space:nowrap}
+#t3ui #gstat{left:50%;top:462px;transform:translateX(-50%);font-size:14px;font-weight:500;white-space:nowrap}
+#t3ui{position:fixed;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;z-index:30;pointer-events:none}
