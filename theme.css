@@ -40,3 +40,9 @@ html,body{background:var(--t-bg)}
 #rotateHint{display:none;position:fixed;inset:0;z-index:9999;background:var(--t-bg);color:var(--t-ivory);place-items:center;text-align:center;padding:24px;font:500 18px 'Outfit',sans-serif}
 @media (orientation:portrait) and (max-width:900px){#rotateHint{display:grid}}
 @media (prefers-reduced-motion:reduce){#lobby .lbox,#lobby #stepA,#lobby #stepB{animation:none}}
+/* Tahap 2a: meja 3D */
+#game{background:var(--t-bg)!important;background-image:none!important}
+#bgCanvas{display:none!important}
+#stage3d{position:fixed;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;z-index:0;pointer-events:none}
+#stage3d canvas{display:block;width:1280px!important;height:720px!important}
+#handWrap{visibility:hidden}
