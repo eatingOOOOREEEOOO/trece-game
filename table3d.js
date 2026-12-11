@@ -5,7 +5,7 @@ window.startBgCanvas=function(){}; // animasi latar lama dimatikan
 const W=1280,H=720,game=document.getElementById('game');
 const stage=document.createElement('div');stage.id='stage3d';game.prepend(stage);
 const ui=document.createElement('div');ui.id='t3ui';game.appendChild(ui);
-['chipBar','actRow','comboHint','gstat','comboBadge','notif','powerBar'].forEach(id=>{const e=document.getElementById(id);if(e)ui.appendChild(e)});
+['chipBar','actRow','comboHint','gstat','comboBadge','notif','powerBar','shopBtn','emoteBtn','emotePicker'].forEach(id=>{const e=document.getElementById(id);if(e)ui.appendChild(e)});
 const R=new THREE.WebGLRenderer({antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;stage.appendChild(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0x0b0d0c);
 const C=new THREE.PerspectiveCamera(38,W/H,.1,100);const cam={t0:0,a:new THREE.Vector3(0,16,13),b:new THREE.Vector3(0,10,7.2)};C.position.copy(cam.b);C.lookAt(0,0,.9);let inGame=false;
@@ -85,6 +85,11 @@ window.runSlideInDeal=function(h,onDone){try{sync();const all=[...hand,...opp[1]
   const D=55;lay(null,D*4);[1,2,3].forEach(r=>layOpp(r,D*4,r*D));
   const n=Math.max(hand.length,13);let c=0;const iv=setInterval(()=>{try{if(typeof SFX!=='undefined'&&SFX.cardDeal)SFX.cardDeal()}catch(e){}if(++c>=n)clearInterval(iv)},D*4);
   setTimeout(onDone,n*D*4+450)}catch(err){console.error(err);onDone()}};
+window.showEmoteBubble=function(name,emoji,text,isMe){const el=document.createElement('div');el.className='emote-bubble t3-eb';
+  let r=0;if(!isMe&&G){for(let p=0;p<4;p++)if(p!==G.mySlot&&G.players[p]&&G.players[p].name===name)r=rel(p)}
+  el.classList.add('t3-eb'+(isMe?0:r||2));
+  el.innerHTML=`<div class="eb-name">${isMe?'Kamu':esc(name)}</div>${emoji?`<div class="eb-emoji">${esc(emoji)}</div>`:''}${text?`<div class="eb-text">${esc(text)}</div>`:''}`;
+  ui.appendChild(el);setTimeout(()=>el.remove(),3400)};
 const _rg=window.renderGame;window.renderGame=function(){const r=_rg.apply(this,arguments);try{sync()}catch(err){console.error(err)}return r};
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.9),hit=new THREE.Vector3();let drag=null;
 function aim(e){const b=R.domElement.getBoundingClientRect();mv.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mv,C)}

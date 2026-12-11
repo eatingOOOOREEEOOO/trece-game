@@ -132,3 +132,50 @@ html,body{background:var(--t-bg)}
 #endModal .chip-recap-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
 @media (max-height:480px){#betModal .bet-box,#endModal .modal{padding:16px 20px;column-gap:20px}#betModal .bet-amount-display{font-size:30px}#betModal .bet-btn{width:38px;height:38px}#endModal .rlist li{padding:5px 0}#endModal .modal-t,#betModal .bet-title{font-size:20px}}
 @media (max-width:560px){#betModal .bet-box,#endModal .modal{grid-template-columns:1fr}#betModal .bet-box{grid-template-areas:"t" "s" "p" "a" "l" "r" "m" "b"}#endModal .modal{grid-template-areas:"t" "l" "c" "b"}#endModal .chip-recap{margin-bottom:14px}}
+/* Putaran 3: toko, target power, pengumuman juara, emote */
+#shopModal,#targetPicker{background:rgba(10,12,12,.72)!important;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#shopModal .shop-box{box-sizing:border-box;width:min(860px,calc(100vw - 32px));max-height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow:hidden;padding:0;background:#121417;border:1px solid var(--t-line);border-radius:16px;box-shadow:0 30px 70px rgba(0,0,0,.5);color:var(--t-ivory);font-family:'Outfit',sans-serif;animation:tPop .45s cubic-bezier(.2,.8,.2,1) both}
+#shopModal .shop-header{flex:none;padding:18px 22px 12px;background:none;border-bottom:1px solid rgba(184,148,90,.14)}
+#shopModal .shop-title-txt{font:600 22px Georgia,serif;letter-spacing:.04em;color:var(--t-ivory);text-shadow:none}
+#shopModal .shop-sub-hdr{font:400 13px 'Outfit',sans-serif;letter-spacing:0;color:var(--t-muted);margin:2px 0 12px}
+#shopModal .shop-chips-disp{font:600 15px 'Outfit',sans-serif;color:var(--t-brass);background:none;border:1px solid var(--t-line);border-radius:10px;padding:6px 12px}
+#shopModal .shop-close{width:36px;height:36px;border-radius:10px;border:1px solid var(--t-line);background:none;color:var(--t-ivory);font-size:15px}
+#shopModal .shop-tabs{display:flex;gap:8px;flex-wrap:wrap}
+#shopModal .stab{font:500 13px 'Outfit',sans-serif;letter-spacing:0;text-transform:none;padding:7px 14px;border-radius:999px;border:1px solid var(--t-line);background:none;color:var(--t-muted);box-shadow:none}
+#shopModal .stab.active{background:var(--t-brass);border-color:var(--t-brass);color:#16130e}
+#shopModal .shop-body{flex:1;min-height:0;overflow-y:auto;padding:16px 22px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-content:start}
+#shopModal .pitem{display:flex;gap:12px;padding:14px;margin:0;border-radius:12px;background:rgba(255,255,255,.02);border:1px solid var(--t-line);box-shadow:none;font-family:'Outfit',sans-serif}
+#shopModal .pitem *{font-family:'Outfit',sans-serif;letter-spacing:0}
+#shopModal .pitem-icon{font-size:26px;flex:none;background:none;border:0;box-shadow:none}
+#shopModal .pitem-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#shopModal .pitem-name{font-size:15px;font-weight:600;color:var(--t-ivory);text-transform:none}
+#shopModal .pitem-rarity{font-size:11px;color:var(--t-muted);text-transform:none;background:none;border:0;padding:0}
+#shopModal .pitem-desc,#shopModal .pitem-mechanic{font-size:12px;line-height:1.45;color:var(--t-muted)}
+#shopModal .pitem-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+#shopModal .pitem-price{font-size:14px;font-weight:600;color:var(--t-brass)}
+#shopModal .pitem-owned{font-size:12px;color:var(--t-muted)}
+#shopModal .pbuy-btn{font:600 13px 'Outfit',sans-serif;letter-spacing:0;text-transform:none;padding:7px 16px;border-radius:8px;background:var(--t-brass);color:#16130e;border:1px solid var(--t-brass);box-shadow:none}
+#shopModal .pbuy-btn:disabled{opacity:.35}
+#targetPicker .target-box{width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow-y:auto;padding:22px 24px;background:#121417;border:1px solid var(--t-line);border-radius:16px;box-shadow:0 30px 70px rgba(0,0,0,.5);animation:tPop .4s cubic-bezier(.2,.8,.2,1) both}
+#targetPicker .target-title{font:600 20px Georgia,serif;letter-spacing:.04em;color:var(--t-ivory);margin-bottom:4px}
+#targetPicker .target-sub{font:400 13px 'Outfit',sans-serif;letter-spacing:0;color:var(--t-muted);margin-bottom:14px}
+#targetPicker .target-btn{font:500 15px 'Outfit',sans-serif;letter-spacing:0;color:var(--t-ivory);background:rgba(255,255,255,.02);border:1px solid var(--t-line);border-radius:10px;padding:11px 14px}
+#targetPicker .target-btn:hover{border-color:var(--t-brass);background:rgba(184,148,90,.1);color:var(--t-ivory)}
+#targetPicker .target-cancel{font:500 13px 'Outfit',sans-serif;color:var(--t-muted)}
+#targetPicker .target-cancel:hover{color:var(--t-ivory)}
+#posAnnounce .pos-banner{min-width:300px;padding:18px 30px;background:rgba(18,20,23,.94);border:1px solid var(--t-brass);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.5);font-family:'Outfit',sans-serif}
+#posAnnounce .pos-banner-shimmer{display:none}
+#posAnnounce .pos-banner-name{font:600 26px Georgia,serif;letter-spacing:.03em;color:var(--t-ivory);-webkit-text-fill-color:var(--t-ivory);background:none;text-shadow:none}
+#posAnnounce .pos-banner-label,#posAnnounce .pos-banner-text{font:500 13px 'Outfit',sans-serif;letter-spacing:0;text-transform:none;color:var(--t-brass);text-shadow:none}
+#posAnnounce .pos-banner-divider{background:var(--t-line)}
+#t3ui #shopBtn,#t3ui #emoteBtn{position:absolute;top:150px;bottom:auto;width:44px;height:44px;border-radius:12px;background:rgba(18,20,23,.88);border:1px solid var(--t-line);box-shadow:none;pointer-events:auto}
+#t3ui #shopBtn{left:28px;right:auto}#t3ui #emoteBtn{right:28px;left:auto}
+#t3ui #shopBtn:hover,#t3ui #emoteBtn:hover{border-color:var(--t-brass)}
+#t3ui #emotePicker{position:absolute;top:204px;right:28px;bottom:auto;left:auto;pointer-events:auto;background:#121417;border:1px solid var(--t-line);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#t3ui #emotePicker .emote-section-label{font:500 12px 'Outfit',sans-serif;letter-spacing:0;text-transform:none;color:var(--t-muted)}
+#t3ui #emotePicker .emote-item,#t3ui #emotePicker .chat-item{border-radius:8px;border:1px solid transparent;background:none;font-family:'Outfit',sans-serif;color:var(--t-ivory)}
+#t3ui #emotePicker .emote-item:hover,#t3ui #emotePicker .chat-item:hover{border-color:var(--t-line);background:rgba(184,148,90,.08)}
+#t3ui .t3-eb{position:absolute;z-index:3;padding:8px 14px;border-radius:12px;background:rgba(18,20,23,.94);border:1px solid var(--t-line);box-shadow:0 10px 24px rgba(0,0,0,.4);color:var(--t-ivory);font-family:'Outfit',sans-serif;text-align:center;pointer-events:none;animation:tPop .35s cubic-bezier(.2,.8,.2,1) both}
+#t3ui .t3-eb .eb-name{font-size:12px;color:var(--t-muted);letter-spacing:0}
+#t3ui .t3-eb .eb-text{font-size:14px;letter-spacing:0}
+#t3ui .t3-eb0{left:24px;bottom:150px}#t3ui .t3-eb1{left:200px;top:236px}#t3ui .t3-eb2{left:50%;top:100px;margin-left:-60px}#t3ui .t3-eb3{right:200px;top:236px}
