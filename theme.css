@@ -46,3 +46,4 @@ html,body{background:var(--t-bg)}
 #stage3d{position:fixed;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;z-index:0;pointer-events:none}
 #stage3d canvas{display:block;width:1280px!important;height:720px!important}
 #handWrap{visibility:hidden}
+#playerArea{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-top:0!important}
