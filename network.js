@@ -219,7 +219,7 @@ function showStepB(isReturnToLobby=false){
     document.getElementById('btnReady').style.display='block';
     const btnReady=document.getElementById('btnReady');
     btnReady.className='btn btn-ready';
-    btnReady.textContent='✓ SIAP MAIN';
+    btnReady.textContent='Siap main';
     btnReady.disabled=false;
     myReady=false;
     if(isHost){
@@ -258,14 +258,14 @@ function renderSlots(){
         })()
       : '';
     return `<div class="pslot${!p.isBot?' filled':''}${readyCls}">
-      <div class="slot-av">${p.isBot?'🤖':p.name[0].toUpperCase()}</div>
+      <div class="slot-av">${p.name[0].toUpperCase()}</div>
       <div class="slot-info">
         <div class="slot-nm${p.isBot?' slot-bot':''}">${p.name}</div>
-        ${p.id===myId?'<div class="slot-you">KAMU</div>':''}
-        ${p.isBot?'<div style="font-size:7px;color:rgba(212,168,67,0.25);font-family:\'JetBrains Mono\',monospace">bot</div>':''}
+        ${p.id===myId?'<div class="slot-you">Kamu</div>':''}
+        ${p.isBot?'<div class="slot-tag">Bot</div>':''}
         ${chipHtml}
       </div>
-      ${gameHasStarted&&isReadyP?'<div class="slot-ready-badge">✓ SIAP</div>':''}
+      ${gameHasStarted&&isReadyP?'<div class="slot-ready-badge">Siap</div>':''}
     </div>`;
   }).join('');
 }

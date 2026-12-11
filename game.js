@@ -198,7 +198,7 @@ function toggleReady(){
   readyPlayers.add(myId);
   const btn=document.getElementById('btnReady');
   btn.className='btn btn-ready active';
-  btn.textContent='✓ SUDAH SIAP!';
+  btn.textContent='Sudah siap';
   btn.disabled=true;
   SFX.ready();
   send({type:'player_ready',id:myId});
