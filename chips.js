@@ -165,7 +165,7 @@ function _updateBetPlayerStatus(playerId, amount){
       // Enable tombol start
       const confirmBtn = document.querySelector('#betModal .btn-gold');
       if(confirmBtn){
-        confirmBtn.textContent = 'SEMUA SIAP — MULAI GAME →';
+        confirmBtn.textContent = 'Semua siap, mulai game';
         confirmBtn.style.background = 'linear-gradient(135deg,#1a6b3a,#0d4a28)';
       }
     }

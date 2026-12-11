@@ -480,10 +480,10 @@ function showEndModal(){
     : `returnToLobby()`;
 
   document.getElementById('endModal').innerHTML=`<div class="overlay"><div class="modal">
-    <div class="modal-t">${G.finished[0]===ms?'🎉 MENANG!':'GAME SELESAI'}</div>
+    <div class="modal-t">${G.finished[0]===ms?'Kamu menang':'Game selesai'}</div>
     <ul class="rlist">${items}</ul>
     ${chipRecapHtml}
-    <button class="btn btn-gold" style="font-family:'Outfit',sans-serif;font-size:13px;letter-spacing:2px;" onclick="${mainLagiAction}">MAIN LAGI</button>
+    <button class="btn btn-gold" style="font-family:'Outfit',sans-serif;font-size:13px;letter-spacing:2px;" onclick="${mainLagiAction}">Main lagi</button>
   </div></div>`;
 }
 

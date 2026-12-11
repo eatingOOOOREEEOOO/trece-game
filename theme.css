@@ -94,3 +94,41 @@ html,body{background:var(--t-bg)}
 #t3ui .power-chip .pc-icon{font-size:15px}
 #t3ui .power-chip .pc-name{font-size:13px;letter-spacing:0}
 #t3ui .power-chip .pc-qty{background:rgba(184,148,90,.2);color:inherit;border-radius:6px;padding:1px 6px;font-size:11px}
+/* Modal taruhan & akhir game: ringkas, dua kolom, nyaman di HP landscape */
+#betModal,#endModal .overlay{background:rgba(10,12,12,.72)!important;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#betModal .bet-box,#endModal .modal{box-sizing:border-box;width:min(720px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 24px);overflow-y:auto;margin:0;padding:24px 28px;background:#121417;border:1px solid var(--t-line);border-radius:16px;box-shadow:0 30px 70px rgba(0,0,0,.5);color:var(--t-ivory);font-family:'Outfit',sans-serif;display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start;animation:tPop .45s cubic-bezier(.2,.8,.2,1) both}
+#betModal .bet-box::before,#betModal .bet-box::after,#endModal .modal::before,#endModal .modal::after{display:none}
+#betModal .bet-box{grid-template-areas:"t a" "s l" "p r" "p m" "p b"}
+#betModal .bet-title{grid-area:t;font:600 22px Georgia,serif;letter-spacing:.04em;color:var(--t-ivory);text-align:left;margin:0 0 4px;text-shadow:none}
+#betModal .bet-sub{grid-area:s;font:400 13px 'Outfit',sans-serif;letter-spacing:0;color:var(--t-muted);text-align:left;margin:0 0 14px}
+#betModal .bet-players{grid-area:p;margin:0}
+#betModal .bet-amount-wrap{grid-area:a;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0}
+#betModal .bet-chips-label{grid-area:l;font:400 12px 'Outfit',sans-serif;letter-spacing:0;text-transform:none;color:var(--t-muted);text-align:center;margin:4px 0 12px}
+#betModal .bet-presets{grid-area:r;display:flex;gap:8px;justify-content:center;margin:0 0 12px}
+#betModal .bet-multiplier-info{grid-area:m;font:400 13px 'Outfit',sans-serif;letter-spacing:0;color:var(--t-muted);text-align:center;padding:10px;border:1px solid var(--t-line);border-radius:10px;margin:0 0 12px;background:none}
+#betModal .bet-box>.btn{grid-area:b}
+#betModal .bet-player-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;margin:0 0 8px;border:1px solid var(--t-line);border-radius:10px;background:rgba(255,255,255,.02);box-shadow:none}
+#betModal .bet-player-row.is-me{border-color:var(--t-brass)}
+#betModal .bet-pname{font:600 14px 'Outfit',sans-serif;letter-spacing:0;color:var(--t-ivory)}
+#betModal .bet-pchips{font:500 13px 'Outfit',sans-serif;letter-spacing:0;color:var(--t-brass);margin-left:auto}
+#betModal .bet-pstatus{font:500 12px 'Outfit',sans-serif;letter-spacing:0;padding:3px 10px;border-radius:999px;background:none;border:1px solid var(--t-line);color:var(--t-muted);box-shadow:none}
+#betModal .bet-pstatus.me,#betModal .bet-pstatus.ready{color:var(--t-brass);border-color:var(--t-brass)}
+#betModal .bet-btn{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--t-line);background:rgba(255,255,255,.03);color:var(--t-ivory);font:500 20px 'Outfit',sans-serif;box-shadow:none}
+#betModal .bet-amount-display{font:600 38px Georgia,serif;color:var(--t-brass);letter-spacing:.02em;text-shadow:none}
+#betModal .bet-preset{flex:1;text-align:center;padding:9px 0;border-radius:10px;border:1px solid var(--t-line);font:500 14px 'Outfit',sans-serif;letter-spacing:0;color:var(--t-ivory);background:none;box-shadow:none;cursor:pointer}
+#betModal .bet-preset.active{background:var(--t-brass);color:#16130e;border-color:var(--t-brass)}
+#betModal .btn,#endModal .btn{font:600 15px 'Outfit',sans-serif!important;letter-spacing:0!important;text-transform:none;width:100%;margin:0!important;padding:13px;border-radius:10px;background:var(--t-brass);color:#16130e;border:1px solid var(--t-brass);box-shadow:none}
+#endModal .modal{grid-template-areas:"t c" "l c" "b c"}
+#endModal .modal-t{grid-area:t;font:600 26px Georgia,serif;letter-spacing:.04em;color:var(--t-ivory);-webkit-text-fill-color:var(--t-ivory);background:none;text-shadow:none;text-align:left;margin:0 0 10px}
+#endModal .rlist{grid-area:l;list-style:none;margin:0 0 16px;padding:0}
+#endModal .rlist li{display:flex;align-items:center;gap:12px;padding:8px 0;margin:0;border:0;border-bottom:1px solid rgba(184,148,90,.12);background:none;font:500 15px 'Outfit',sans-serif}
+#endModal .rlist span{font-family:'Outfit',sans-serif!important;letter-spacing:0!important}
+#endModal .rcircle{width:34px;height:34px;flex:none}
+#endModal .modal>.btn{grid-area:b}
+#endModal .chip-recap{grid-area:c;margin:0;padding:14px 16px;background:rgba(255,255,255,.02);border:1px solid var(--t-line);border-radius:12px}
+#endModal .chip-recap,#endModal .chip-recap *{font-family:'Outfit',sans-serif!important;letter-spacing:0!important}
+#endModal .chip-recap-title{font-size:13px;color:var(--t-muted);text-transform:none;text-align:left;margin:0 0 10px}
+#endModal .chip-recap-legend{font-size:13px;padding:8px;margin:0 0 10px;border:1px solid var(--t-line);border-radius:10px;background:none}
+#endModal .chip-recap-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
+@media (max-height:480px){#betModal .bet-box,#endModal .modal{padding:16px 20px;column-gap:20px}#betModal .bet-amount-display{font-size:30px}#betModal .bet-btn{width:38px;height:38px}#endModal .rlist li{padding:5px 0}#endModal .modal-t,#betModal .bet-title{font-size:20px}}
+@media (max-width:560px){#betModal .bet-box,#endModal .modal{grid-template-columns:1fr}#betModal .bet-box{grid-template-areas:"t" "s" "p" "a" "l" "r" "m" "b"}#endModal .modal{grid-template-areas:"t" "l" "c" "b"}#endModal .chip-recap{margin-bottom:14px}}
