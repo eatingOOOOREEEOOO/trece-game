@@ -47,3 +47,11 @@ html,body{background:var(--t-bg)}
 #stage3d canvas{display:block;width:1280px!important;height:720px!important}
 #handWrap{visibility:hidden}
 #playerArea{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-top:0!important}
+/* Tahap 2b: lawan + tumpukan tengah 3D */
+#oppBar,#feltCards,#ghostRow{visibility:hidden!important}
+.t3-plate{position:absolute;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;background:rgba(18,20,23,.84);border:1px solid var(--t-line);border-radius:12px;min-width:150px;color:var(--t-ivory);font-family:'Outfit',sans-serif;transition:border-color .3s,box-shadow .3s}
+.t3-plate:empty{display:none}
+.t3-plate.on{border-color:var(--t-brass);box-shadow:0 0 22px rgba(184,148,90,.3)}
+.t3-p1{left:24px;top:300px}.t3-p2{left:565px;top:16px}.t3-p3{right:24px;top:300px}
+.t3-av{width:40px;height:40px;border-radius:9px;background:#26302b;display:grid;place-items:center;font-weight:600;font-size:18px;color:var(--t-brass)}
+.t3-nm{font-size:15px;font-weight:600}.t3-ct{font-size:12px;color:var(--t-muted)}

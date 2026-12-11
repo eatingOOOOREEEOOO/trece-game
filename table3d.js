@@ -28,14 +28,43 @@ const geo=new THREE.BoxGeometry(.66,.008,.92),edge=new THREE.MeshStandardMateria
 function mk(){const m=new THREE.Mesh(geo,[edge,edge,new THREE.MeshStandardMaterial({roughness:.55}),backMat,edge,edge]);m.rotation.order='XYZ';m.castShadow=m.receiveShadow=true;m.position.set(0,.05,.3);m.rotation.z=Math.PI;S.add(m);return m}
 const tw=[];
 const stop=m=>{for(let i=tw.length-1;i>=0;i--)if(tw[i].m===m)tw.splice(i,1)};
-function go(m,p,r,d=380,del=0){stop(m);tw.push({m,b:p,rb:r,d,t0:performance.now()+del,a:new THREE.Vector3(),ra:new THREE.Euler(),st:0})}
+function go(m,p,r,d=380,del=0,arc=0){stop(m);tw.push({m,b:p,rb:r,d,arc,t0:performance.now()+del,a:new THREE.Vector3(),ra:new THREE.Euler(),st:0})}
 function tick(now){if(game.classList.contains('show')){for(let i=tw.length-1;i>=0;i--){const o=tw[i];let k=(now-o.t0)/o.d;if(k<0)continue;if(!o.st){o.st=1;o.a.copy(o.m.position);o.ra.copy(o.m.rotation)}if(k>1)k=1;const e=1-Math.pow(1-k,3);
-o.m.position.lerpVectors(o.a,o.b,e);o.m.rotation.set(o.ra.x+(o.rb[0]-o.ra.x)*e,o.ra.y+(o.rb[1]-o.ra.y)*e,o.ra.z+(o.rb[2]-o.ra.z)*e);if(k==1)tw.splice(i,1)}R.render(S,C)}requestAnimationFrame(tick)}
+o.m.position.lerpVectors(o.a,o.b,e);o.m.position.y+=Math.sin(Math.PI*k)*o.arc;o.m.rotation.set(o.ra.x+(o.rb[0]-o.ra.x)*e,o.ra.y+(o.rb[1]-o.ra.y)*e,o.ra.z+(o.rb[2]-o.ra.z)*e);if(k==1)tw.splice(i,1)}R.render(S,C)}requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 let meshes={},hand=[];
 function lay(skip){const n=hand.length;hand.forEach((m,i)=>{if(m===skip)return;const t=i-(n-1)/2,k=t*t*.005-(m.userData.sel?.32:0);go(m,new THREE.Vector3(t*.44,.85+i*.007-.81*k,3.67+i*.0097+.58*k),[.95,-t*.045,0],380,m.userData.fresh?i*40:0);m.userData.fresh=0})}
+const opp={1:[],2:[],3:[]},prev={},plateEls={};let pile=[],pileH=.03,comboKey='';
+const esc=t=>String(t).replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
+[1,2,3].forEach(r=>{const d=document.createElement('div');d.className='t3-plate t3-p'+r;stage.appendChild(d);plateEls[r]=d});
+const rel=p=>(p-G.mySlot+4)%4;
+function layOpp(r){const a=opp[r],n=a.length;a.forEach((m,i)=>{const t=i-(n-1)/2,o=t*.17,y=.02+i*.012;
+  const pos=r==2?new THREE.Vector3(o,y,-3.8):new THREE.Vector3(r==1?-5.4:5.4,y,.2+(r==1?-o:o));go(m,pos,[0,(r==2?0:Math.PI/2)+t*.03,Math.PI])})}
+function toPile(ms){const a=(Math.random()-.5)*.8,ox=(Math.random()-.5)*.5,oz=(Math.random()-.5)*.4,n=ms.length;
+  pile.forEach(l=>l.forEach(m=>m.material[2].color.multiplyScalar(.86)));
+  ms.forEach((m,i)=>{m.material[2].color.setScalar(1);const lx=(i-(n-1)/2)*.27;go(m,new THREE.Vector3(ox+Math.cos(a)*lx,pileH+i*.012,.3+oz-Math.sin(a)*lx),[0,a+(Math.random()-.5)*.12,0],560,i*70,1.1)});
+  pileH+=n*.012+.004;pile.push(ms);if(pile.length>6)pile.shift().forEach(m=>S.remove(m))}
+function sweep(){const all=pile.flat();all.forEach((m,i)=>go(m,new THREE.Vector3(-10,.05+i*.012,m.position.z-1),[0,m.rotation.y,0],520,i*15));setTimeout(()=>all.forEach(m=>S.remove(m)),800);pile=[];pileH=.03}
+function syncPile(ms){const cc=G.currentCombo,cards=(cc&&cc.cards)||[],key=cards.map(c=>c.id).join(',');
+  if(key!==comboKey){comboKey=key;
+    if(!cards.length)sweep();else{let src=-1;for(let p=0;p<4;p++){const n=(G.hands[p]||[]).length;if(prev[p]!=null&&n<prev[p])src=p}
+      const out=cards.map(c=>{let m;
+        if(src===ms&&meshes[c.id]){m=meshes[c.id];delete meshes[c.id]}
+        else if(src>=0&&src!==ms&&opp[rel(src)].length)m=opp[rel(src)].pop();
+        else{m=mk();m.position.set(0,1.5,1)}
+        m.material[2].map=faceTex(c,false);m.material[2].needsUpdate=true;return m});
+      if(src>=0&&src!==ms)layOpp(rel(src));toPile(out)}}
+  for(let p=0;p<4;p++)prev[p]=(G.hands[p]||[]).length}
+function syncOpp(ms){for(let p=0;p<4;p++){if(p===ms)continue;const r=rel(p),n=(G.hands[p]||[]).length,a=opp[r];let ch=0;
+  while(a.length<n){a.push(mk());ch=1}while(a.length>n){S.remove(a.pop());ch=1}if(ch)layOpp(r);
+  const pl=G.players[p],done=G.finished.includes(p),cs=(typeof chipSession!=='undefined'&&chipSession[pl.id])?chipSession[pl.id].chips:null;
+  plateEls[r].innerHTML=`<div class="t3-av">${esc(pl.name[0].toUpperCase())}</div><div><div class="t3-nm">${esc(pl.name)}</div><div class="t3-ct">${done?'Selesai #'+(G.finished.indexOf(p)+1):n+' kartu'}${cs!=null?' · '+cs.toLocaleString('id-ID')+' chip':''}</div></div>`;
+  plateEls[r].classList.toggle('on',G.current===p&&!done)}}
+function clearAll(){for(const id in meshes)S.remove(meshes[id]);meshes={};hand=[];[1,2,3].forEach(r=>{opp[r].forEach(m=>S.remove(m));opp[r].length=0;plateEls[r].innerHTML=''});
+  pile.flat().forEach(m=>S.remove(m));pile=[];pileH=.03;comboKey='';for(const k in prev)delete prev[k]}
 function sync(){
-  if(!G){for(const id in meshes)S.remove(meshes[id]);meshes={};hand=[];return}
+  if(!G){clearAll();return}
+  syncPile(G.mySlot);
   const ms=G.mySlot,cards=G.hands[ms]||[],bid=G.phase==="bid",ap=activePowers;
   const blk=!!(ap&&ap.blackout&&ap.blackoutCasterSlot!==ms),seen={};
   hand=cards.map((c,i)=>{let m=meshes[c.id];if(!m){m=meshes[c.id]=mk();m.userData.fresh=1}
@@ -43,6 +72,7 @@ function sync(){
     m.userData.i=i;m.userData.sel=!!(G.selected&&G.selected.includes(i));m.material[2].color.setScalar(bid&&c.val!==3?.45:1);seen[c.id]=1;return m});
   for(const id in meshes)if(!seen[id]){S.remove(meshes[id]);delete meshes[id]}
   if(!drag)lay();
+  syncOpp(ms);
 }
 const _rg=window.renderGame;window.renderGame=function(){const r=_rg.apply(this,arguments);try{sync()}catch(err){console.error(err)}return r};
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.9),hit=new THREE.Vector3();let drag=null;
