@@ -31,8 +31,15 @@ function mk(){const m=new THREE.Mesh(geo,[edge,edge,new THREE.MeshStandardMateri
 const tw=[];
 const stop=m=>{for(let i=tw.length-1;i>=0;i--)if(tw[i].m===m)tw.splice(i,1)};
 function go(m,p,r,d=380,del=0,arc=0){stop(m);tw.push({m,b:p,rb:r,d,arc,t0:performance.now()+del,a:new THREE.Vector3(),ra:new THREE.Euler(),st:0})}
+const LB=new THREE.Color(0xffe9c4),LRED=new THREE.Color(0xff8f86),LBOMB=new THREE.Color(0xffb38a),lcol=new THREE.Color();let pokerEl=null,shakeT=0,shakePow=0,flashT=0;
+function fx(now){if(!pokerEl)pokerEl=document.getElementById('pokerIntenseOverlay');let it=1.35;lcol.copy(LB);
+  if(pokerEl&&pokerEl.classList.contains('active')){const w=.5+.5*Math.sin(now/380);lcol.lerp(LRED,.35*w);it=1.2+.2*w}
+  try{if(G&&activePowers&&activePowers.blackout&&activePowers.blackoutCasterSlot!==G.mySlot)it*=.5}catch(e){}
+  if(flashT){const k=(now-flashT)/700;if(k>=0){if(k<1){const f=(1-k)*(1-k);it+=1.8*f;lcol.lerp(LBOMB,.5*f)}else flashT=0}}
+  L.intensity=it;L.color.copy(lcol);
+  if(shakeT&&!cam.t0){const k=(now-shakeT)/600;if(k>=0){if(k<1){const a=shakePow*(1-k)*(1-k);C.position.set(cam.b.x+(Math.random()-.5)*a*2,cam.b.y+(Math.random()-.5)*a,cam.b.z+(Math.random()-.5)*a*2)}else{C.position.copy(cam.b);shakeT=0}C.lookAt(0,0,.9)}}}
 function tick(now){if(game.classList.contains('show')){for(let i=tw.length-1;i>=0;i--){const o=tw[i];let k=(now-o.t0)/o.d;if(k<0)continue;if(!o.st){o.st=1;o.a.copy(o.m.position);o.ra.copy(o.m.rotation)}if(k>1)k=1;const e=1-Math.pow(1-k,3);
-o.m.position.lerpVectors(o.a,o.b,e);o.m.position.y+=Math.sin(Math.PI*k)*o.arc;o.m.rotation.set(o.ra.x+(o.rb[0]-o.ra.x)*e,o.ra.y+(o.rb[1]-o.ra.y)*e,o.ra.z+(o.rb[2]-o.ra.z)*e);if(k==1)tw.splice(i,1)}if(cam.t0){const k=Math.min(1,(now-cam.t0)/1500),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;C.position.lerpVectors(cam.a,cam.b,e);C.lookAt(0,0,.9);if(k==1)cam.t0=0}R.render(S,C)}requestAnimationFrame(tick)}
+o.m.position.lerpVectors(o.a,o.b,e);o.m.position.y+=Math.sin(Math.PI*k)*o.arc;o.m.rotation.set(o.ra.x+(o.rb[0]-o.ra.x)*e,o.ra.y+(o.rb[1]-o.ra.y)*e,o.ra.z+(o.rb[2]-o.ra.z)*e);if(k==1)tw.splice(i,1)}if(cam.t0){const k=Math.min(1,(now-cam.t0)/1500),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;C.position.lerpVectors(cam.a,cam.b,e);C.lookAt(0,0,.9);if(k==1)cam.t0=0}fx(now);R.render(S,C)}requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 let meshes={},hand=[];
 function lay(skip,st=0){const n=hand.length;hand.forEach((m,i)=>{if(m===skip)return;const t=i-(n-1)/2,k=t*t*.005-(m.userData.sel?.42:0);go(m,new THREE.Vector3(t*.44,.85+i*.007-.81*k,3.67+i*.0097+.58*k),[.95,-t*.045,0],380,st?i*st:(m.userData.fresh?i*40:0));m.userData.fresh=0})}
@@ -90,6 +97,12 @@ window.showEmoteBubble=function(name,emoji,text,isMe){const el=document.createEl
   el.classList.add('t3-eb'+(isMe?0:r||2));
   el.innerHTML=`<div class="eb-name">${isMe?'Kamu':esc(name)}</div>${emoji?`<div class="eb-emoji">${esc(emoji)}</div>`:''}${text?`<div class="eb-text">${esc(text)}</div>`:''}`;
   ui.appendChild(el);setTimeout(()=>el.remove(),3400)};
+window.triggerBombEffect=function(isPoker){const t=performance.now()+450;shakeT=flashT=t;shakePow=isPoker?.24:.15;
+  setTimeout(()=>pile.slice(0,-1).forEach(l=>l.forEach(m=>{m.rotation.y+=(Math.random()-.5)*.25;m.position.x+=(Math.random()-.5)*.12;m.position.z+=(Math.random()-.5)*.12})),450);
+  const lbl=document.getElementById('bombLabelEl');if(lbl){lbl.textContent=isPoker?'Bom poker':'Bom';lbl.classList.remove('active');void lbl.offsetWidth;lbl.classList.add('active');setTimeout(()=>lbl.classList.remove('active'),1500)}};
+function spyBox(inner){const o=document.getElementById('spyOverlay');if(o)o.remove();const ov=document.createElement('div');ov.id='spyOverlay';ov.className='t3-spy';ov.innerHTML=`<div class="t3-spy-box">${inner}</div>`;document.body.appendChild(ov);return ov}
+window._showSpyOverlay=function(name,hand){const ov=spyBox(`<div class="t3-spy-t">Tangan ${esc(name)}</div><div class="t3-spy-cards">${(hand||[]).map(c=>`<span class="t3-mini${(c.suit===0||c.suit===2)?' r':''}">${c.isJoker?'★':esc(String(c.val))}<i>${c.isJoker?'':SUITS[c.suit]}</i></span>`).join('')}</div><div class="t3-spy-s">Menghilang dalam 5 detik. Ketuk untuk menutup.</div>`);ov.onclick=()=>ov.remove();setTimeout(()=>ov.remove(),5000)};
+window._showSpyOverlayLoading=function(name){const ov=spyBox(`<div class="t3-spy-t">Mengintip tangan ${esc(name)}…</div>`);setTimeout(()=>ov.remove(),6000)};
 const _rg=window.renderGame;window.renderGame=function(){const r=_rg.apply(this,arguments);try{sync()}catch(err){console.error(err)}return r};
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.9),hit=new THREE.Vector3();let drag=null;
 function aim(e){const b=R.domElement.getBoundingClientRect();mv.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mv,C)}

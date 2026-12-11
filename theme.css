@@ -179,3 +179,17 @@ html,body{background:var(--t-bg)}
 #t3ui .t3-eb .eb-name{font-size:12px;color:var(--t-muted);letter-spacing:0}
 #t3ui .t3-eb .eb-text{font-size:14px;letter-spacing:0}
 #t3ui .t3-eb0{left:24px;bottom:150px}#t3ui .t3-eb1{left:200px;top:236px}#t3ui .t3-eb2{left:50%;top:100px;margin-left:-60px}#t3ui .t3-eb3{right:200px;top:236px}
+/* Putaran 2: efek bom, poker, power */
+#bombFlashEl,#pokerIntenseScanlines,.bomb-particle{display:none!important}
+#gameWrap.shake,#gameWrap.poker-shake-loop{animation:none!important}
+#bombLabelEl{font:600 64px Georgia,serif!important;letter-spacing:.08em!important;color:var(--t-ivory)!important;-webkit-text-fill-color:var(--t-ivory)!important;background:none!important;text-shadow:0 0 34px rgba(184,67,77,.75),0 6px 24px rgba(0,0,0,.6)!important;filter:none!important}
+#pokerIntenseOverlay.active{background:radial-gradient(ellipse at center,transparent 48%,rgba(110,18,28,.38) 100%)!important;animation:t3vig 1.6s ease-in-out infinite alternate!important;box-shadow:none!important;pointer-events:none}
+@keyframes t3vig{from{opacity:.55}to{opacity:1}}
+#pokerWarnBanner .pwb-inner{font:500 14px 'Outfit',sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#e8b4b8!important;background:rgba(18,20,23,.94)!important;border:1px solid #b8434d!important;border-radius:12px!important;padding:10px 18px!important;box-shadow:0 0 22px rgba(184,67,77,.3)!important;text-shadow:none!important;animation:none!important}
+.t3-spy{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(10,12,12,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);cursor:pointer}
+.t3-spy-box{box-sizing:border-box;max-width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px 24px;background:#121417;border:1px solid var(--t-line);border-radius:16px;box-shadow:0 30px 70px rgba(0,0,0,.5);text-align:center;font-family:'Outfit',sans-serif;color:var(--t-ivory);animation:tPop .4s cubic-bezier(.2,.8,.2,1) both}
+.t3-spy-t{font:600 20px Georgia,serif;letter-spacing:.03em;margin-bottom:14px}
+.t3-spy-cards{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.t3-mini{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:40px;height:56px;border-radius:6px;background:#f4efe6;color:#1c1c1c;font:700 16px Georgia,serif;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.t3-mini.r{color:#a3333d}.t3-mini i{font-style:normal;font-size:15px;line-height:1}
+.t3-spy-s{font-size:12px;color:var(--t-muted);margin-top:12px}
