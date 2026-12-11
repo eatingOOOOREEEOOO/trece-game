@@ -33,7 +33,7 @@ function tick(now){if(game.classList.contains('show')){for(let i=tw.length-1;i>=
 o.m.position.lerpVectors(o.a,o.b,e);o.m.position.y+=Math.sin(Math.PI*k)*o.arc;o.m.rotation.set(o.ra.x+(o.rb[0]-o.ra.x)*e,o.ra.y+(o.rb[1]-o.ra.y)*e,o.ra.z+(o.rb[2]-o.ra.z)*e);if(k==1)tw.splice(i,1)}R.render(S,C)}requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 let meshes={},hand=[];
-function lay(skip){const n=hand.length;hand.forEach((m,i)=>{if(m===skip)return;const t=i-(n-1)/2,k=t*t*.005-(m.userData.sel?.32:0);go(m,new THREE.Vector3(t*.44,.85+i*.007-.81*k,3.67+i*.0097+.58*k),[.95,-t*.045,0],380,m.userData.fresh?i*40:0);m.userData.fresh=0})}
+function lay(skip){const n=hand.length;hand.forEach((m,i)=>{if(m===skip)return;const t=i-(n-1)/2,k=t*t*.005-(m.userData.sel?.42:0);go(m,new THREE.Vector3(t*.44,.85+i*.007-.81*k,3.67+i*.0097+.58*k),[.95,-t*.045,0],380,m.userData.fresh?i*40:0);m.userData.fresh=0})}
 const opp={1:[],2:[],3:[]},prev={},plateEls={};let pile=[],pileH=.03,comboKey='';
 const esc=t=>String(t).replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
 [1,2,3].forEach(r=>{const d=document.createElement('div');d.className='t3-plate t3-p'+r;stage.appendChild(d);plateEls[r]=d});
@@ -69,7 +69,7 @@ function sync(){
   const blk=!!(ap&&ap.blackout&&ap.blackoutCasterSlot!==ms),seen={};
   hand=cards.map((c,i)=>{let m=meshes[c.id];if(!m){m=meshes[c.id]=mk();m.userData.fresh=1}
     const key=c.id+(blk?'?':'');if(m.userData.key!==key){m.material[2].map=faceTex(c,blk);m.material[2].needsUpdate=true;m.userData.key=key}
-    m.userData.i=i;m.userData.sel=!!(G.selected&&G.selected.includes(i));m.material[2].color.setScalar(bid&&c.val!==3?.45:1);seen[c.id]=1;return m});
+    m.userData.i=i;m.userData.sel=!!(G.selected&&G.selected.includes(i));m.material[2].emissive.setHex(m.userData.sel?0x3a2a0e:0);m.material[2].color.setScalar(bid&&c.val!==3?.45:1);seen[c.id]=1;return m});
   for(const id in meshes)if(!seen[id]){S.remove(meshes[id]);delete meshes[id]}
   if(!drag)lay();
   syncOpp(ms);
@@ -82,6 +82,6 @@ addEventListener('pointermove',e=>{if(!drag||!G)return;if(!drag.mv&&Math.hypot(e
   const m=drag.m,n=hand.length;stop(m);m.position.set(hit.x,.9,3.92);m.rotation.set(.95,0,0);const to=Math.max(0,Math.min(n-1,Math.round(hit.x/.44+(n-1)/2))),from=hand.indexOf(m);
   if(to!==from){const arr=G.hands[G.mySlot],ids=new Set((G.selected||[]).map(i=>arr[i]&&arr[i].id));arr.splice(to,0,arr.splice(from,1)[0]);hand.splice(to,0,hand.splice(from,1)[0]);
     G.selected=arr.reduce((a,c,i)=>(ids.has(c.id)&&a.push(i),a),[]);hand.forEach((h,i)=>h.userData.i=i);lay(m)}});
-function end(){if(!drag)return;const d=drag;drag=null;if(!d.mv&&typeof toggleCard==='function')toggleCard(d.m.userData.i);else renderGame()}
+function end(){if(!drag)return;const d=drag;drag=null;if(!d.mv&&typeof toggleCard==='function'){toggleCard(d.m.userData.i);sync()}else renderGame()}
 addEventListener('pointerup',end);addEventListener('pointercancel',end);
 })();
