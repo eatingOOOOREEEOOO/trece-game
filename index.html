@@ -395,7 +395,7 @@
 
   window.addEventListener('resize', ()=>{ resize(); orbs.forEach((o,i)=>{ o.cx=W*0.5; o.cy=H*0.45; o.rx=W*0.28+Math.random()*W*0.08; o.ry=H*0.22+Math.random()*H*0.06; }); });
   init();
-  loop();
+  if(getComputedStyle(canvas).display!=='none')loop();
 })();
 </script>
 

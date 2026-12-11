@@ -290,7 +290,7 @@ function renderGame(){
   const canSelect=(isMyTurn&&G.phase!=='end')||canSelectBid;
 
   // During bid phase: cards that are NOT rank-3 get dimmed (nh = not-hoverable)
-  document.getElementById('handInner').innerHTML=
+  if(!window.T3)document.getElementById('handInner').innerHTML=
     hand.map((c,i)=>{
       const isBidBlocked=isBidPhase&&c.val!==3;
       const sel=G.selected&&G.selected.includes(i);
@@ -358,7 +358,7 @@ function toggleCard(idx){
 
   const i=G.selected.indexOf(idx);
   if(i>=0){G.selected.splice(i,1);SFX.cardDeselect();}else{G.selected.push(idx);SFX.cardSelect();}
-  document.getElementById('handInner').innerHTML=
+  if(!window.T3)document.getElementById('handInner').innerHTML=
     hand.map((c,i)=>mkCardHTML(c,i,true,G.selected.includes(i))).join('');
   updateComboHint();
 }
@@ -651,7 +651,7 @@ function _renderReorderHand(){
   const hand=G.hands[ms]||[];
   const hint=document.getElementById('comboHint');
   if(_reorderMode){
-    document.getElementById('handInner').innerHTML=
+    if(!window.T3)document.getElementById('handInner').innerHTML=
       hand.map((c,i)=>_mkReorderCardHTML(c,i,i===_reorderSel)).join('');
     if(hint){
       if(_reorderSel<0){hint.textContent='Tap kartu untuk angkat — tap lagi untuk tukar';hint.style.color='rgba(212,168,67,0.6)';}
@@ -664,7 +664,7 @@ function _renderReorderHand(){
     const canSelectBid=isBidPhase&&!myBidDone;
     const isMyTurn=G.current===ms&&G.phase!=='end';
     const canSelect=isMyTurn||canSelectBid;
-    document.getElementById('handInner').innerHTML=
+    if(!window.T3)document.getElementById('handInner').innerHTML=
       hand.map((c,i)=>{
         const isBidBlocked=isBidPhase&&c.val!==3;
         const sel=G.selected&&G.selected.includes(i);
@@ -773,7 +773,7 @@ function handleCardDrop(e,toIdx){
   const isMyTurn=G.current===ms&&G.phase!=='end';
   const canSelect=isMyTurn||canSelectBid;
 
-  document.getElementById('handInner').innerHTML=
+  if(!window.T3)document.getElementById('handInner').innerHTML=
     hand.map((c,i)=>{
       const isBidBlocked=isBidPhase&&c.val!==3;
       const sel=G.selected.includes(i);

@@ -1,7 +1,7 @@
 /* TRECE meja 3D – tahap 2a: meja + tangan pemain (Three.js r128) */
 (function(){
 if(!window.THREE)return;
-window.startBgCanvas=function(){}; // animasi latar lama dimatikan
+window.startBgCanvas=function(){};window.T3=true;let dirty=2; // animasi latar lama dimatikan
 const W=1280,H=720,game=document.getElementById('game');
 const stage=document.createElement('div');stage.id='stage3d';game.prepend(stage);
 const ui=document.createElement('div');ui.id='t3ui';game.appendChild(ui);
@@ -9,7 +9,7 @@ const ui=document.createElement('div');ui.id='t3ui';game.appendChild(ui);
 const R=new THREE.WebGLRenderer({antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;stage.appendChild(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0x0b0d0c);
 const C=new THREE.PerspectiveCamera(38,W/H,.1,100);const cam={t0:0,a:new THREE.Vector3(0,16,13),b:new THREE.Vector3(0,10,7.2)};C.position.copy(cam.b);C.lookAt(0,0,.9);let inGame=false;
-function fit(){const s=Math.min(innerWidth/W,innerHeight/H);stage.style.transform=ui.style.transform=`translate(-50%,-50%) scale(${s})`;R.setPixelRatio(Math.min(devicePixelRatio*s,2));R.setSize(W,H,false)}
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);stage.style.transform=ui.style.transform=`translate(-50%,-50%) scale(${s})`;R.setPixelRatio(Math.min(devicePixelRatio*s,2));R.setSize(W,H,false);dirty=2}
 addEventListener('resize',fit);fit();
 S.add(new THREE.HemisphereLight(0xfff4e0,0x101410,.55));
 const L=new THREE.SpotLight(0xffe9c4,1.35,40,.8,.6,1);L.position.set(0,14,2);L.target.position.set(0,0,.5);L.castShadow=true;L.shadow.mapSize.set(1024,1024);L.shadow.bias=-.0004;S.add(L,L.target);
@@ -39,7 +39,7 @@ function fx(now){if(!pokerEl)pokerEl=document.getElementById('pokerIntenseOverla
   L.intensity=it;L.color.copy(lcol);
   if(shakeT&&!cam.t0){const k=(now-shakeT)/600;if(k>=0){if(k<1){const a=shakePow*(1-k)*(1-k);C.position.set(cam.b.x+(Math.random()-.5)*a*2,cam.b.y+(Math.random()-.5)*a,cam.b.z+(Math.random()-.5)*a*2)}else{C.position.copy(cam.b);shakeT=0}C.lookAt(0,0,.9)}}}
 function tick(now){if(game.classList.contains('show')){for(let i=tw.length-1;i>=0;i--){const o=tw[i];let k=(now-o.t0)/o.d;if(k<0)continue;if(!o.st){o.st=1;o.a.copy(o.m.position);o.ra.copy(o.m.rotation)}if(k>1)k=1;const e=1-Math.pow(1-k,3);
-o.m.position.lerpVectors(o.a,o.b,e);o.m.position.y+=Math.sin(Math.PI*k)*o.arc;o.m.rotation.set(o.ra.x+(o.rb[0]-o.ra.x)*e,o.ra.y+(o.rb[1]-o.ra.y)*e,o.ra.z+(o.rb[2]-o.ra.z)*e);if(k==1)tw.splice(i,1)}if(cam.t0){const k=Math.min(1,(now-cam.t0)/1500),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;C.position.lerpVectors(cam.a,cam.b,e);C.lookAt(0,0,.9);if(k==1)cam.t0=0}fx(now);R.render(S,C)}requestAnimationFrame(tick)}
+o.m.position.lerpVectors(o.a,o.b,e);o.m.position.y+=Math.sin(Math.PI*k)*o.arc;o.m.rotation.set(o.ra.x+(o.rb[0]-o.ra.x)*e,o.ra.y+(o.rb[1]-o.ra.y)*e,o.ra.z+(o.rb[2]-o.ra.z)*e);if(k==1)tw.splice(i,1)}if(cam.t0){const k=Math.min(1,(now-cam.t0)/1500),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;C.position.lerpVectors(cam.a,cam.b,e);C.lookAt(0,0,.9);if(k==1)cam.t0=0}if(tw.length||cam.t0||shakeT||flashT||drag||dirty||(pokerEl&&pokerEl.classList.contains('active'))){fx(now);R.render(S,C);if(dirty)dirty--}}requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 let meshes={},hand=[];
 function lay(skip,st=0){const n=hand.length;hand.forEach((m,i)=>{if(m===skip)return;const t=i-(n-1)/2,k=t*t*.005-(m.userData.sel?.42:0);go(m,new THREE.Vector3(t*.44,.85+i*.007-.81*k,3.67+i*.0097+.58*k),[.95,-t*.045,0],380,st?i*st:(m.userData.fresh?i*40:0));m.userData.fresh=0})}
@@ -75,7 +75,7 @@ function syncOpp(ms){for(let p=0;p<4;p++){const r=rel(p),n=(G.hands[p]||[]).leng
 function clearAll(){for(const id in meshes)S.remove(meshes[id]);meshes={};hand=[];[1,2,3].forEach(r=>{opp[r].forEach(m=>S.remove(m));opp[r].length=0;plateEls[r].innerHTML=''});
   pile.flat().forEach(m=>S.remove(m));pile=[];pileH=.03;comboKey='';bidN=0;inPile.clear();plateEls[0].innerHTML='';inGame=false;for(const k in prev)delete prev[k]}
 function sync(){
-  if(!G){clearAll();return}
+  dirty=2;if(!G){clearAll();return}
   if(!inGame){inGame=true;C.position.copy(cam.a);cam.t0=performance.now()}
   syncPile(G.mySlot);
   const ms=G.mySlot,cards=G.hands[ms]||[],bid=G.phase==="bid",ap=activePowers;
@@ -98,7 +98,7 @@ window.showEmoteBubble=function(name,emoji,text,isMe){const el=document.createEl
   el.innerHTML=`<div class="eb-name">${isMe?'Kamu':esc(name)}</div>${emoji?`<div class="eb-emoji">${esc(emoji)}</div>`:''}${text?`<div class="eb-text">${esc(text)}</div>`:''}`;
   ui.appendChild(el);setTimeout(()=>el.remove(),3400)};
 window.triggerBombEffect=function(isPoker){const t=performance.now()+450;shakeT=flashT=t;shakePow=isPoker?.24:.15;
-  setTimeout(()=>pile.slice(0,-1).forEach(l=>l.forEach(m=>{m.rotation.y+=(Math.random()-.5)*.25;m.position.x+=(Math.random()-.5)*.12;m.position.z+=(Math.random()-.5)*.12})),450);
+  setTimeout(()=>pile.slice(0,-1).forEach(l=>l.forEach(m=>{m.rotation.y+=(Math.random()-.5)*.25;m.position.x+=(Math.random()-.5)*.12;m.position.z+=(Math.random()-.5)*.12;dirty=2})),450);
   const lbl=document.getElementById('bombLabelEl');if(lbl){lbl.textContent=isPoker?'Bom poker':'Bom';lbl.classList.remove('active');void lbl.offsetWidth;lbl.classList.add('active');setTimeout(()=>lbl.classList.remove('active'),1500)}};
 function spyBox(inner){const o=document.getElementById('spyOverlay');if(o)o.remove();const ov=document.createElement('div');ov.id='spyOverlay';ov.className='t3-spy';ov.innerHTML=`<div class="t3-spy-box">${inner}</div>`;document.body.appendChild(ov);return ov}
 window._showSpyOverlay=function(name,hand){const ov=spyBox(`<div class="t3-spy-t">Tangan ${esc(name)}</div><div class="t3-spy-cards">${(hand||[]).map(c=>`<span class="t3-mini${(c.suit===0||c.suit===2)?' r':''}">${c.isJoker?'★':esc(String(c.val))}<i>${c.isJoker?'':SUITS[c.suit]}</i></span>`).join('')}</div><div class="t3-spy-s">Menghilang dalam 5 detik. Ketuk untuk menutup.</div>`);ov.onclick=()=>ov.remove();setTimeout(()=>ov.remove(),5000)};
