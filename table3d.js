@@ -5,7 +5,7 @@ window.startBgCanvas=function(){}; // animasi latar lama dimatikan
 const W=1280,H=720,game=document.getElementById('game');
 const stage=document.createElement('div');stage.id='stage3d';game.prepend(stage);
 const ui=document.createElement('div');ui.id='t3ui';game.appendChild(ui);
-['chipBar','actRow','comboHint','gstat'].forEach(id=>{const e=document.getElementById(id);if(e)ui.appendChild(e)});
+['chipBar','actRow','comboHint','gstat','comboBadge','notif','powerBar'].forEach(id=>{const e=document.getElementById(id);if(e)ui.appendChild(e)});
 const R=new THREE.WebGLRenderer({antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;stage.appendChild(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0x0b0d0c);
 const C=new THREE.PerspectiveCamera(38,W/H,.1,100);const cam={t0:0,a:new THREE.Vector3(0,16,13),b:new THREE.Vector3(0,10,7.2)};C.position.copy(cam.b);C.lookAt(0,0,.9);let inGame=false;
