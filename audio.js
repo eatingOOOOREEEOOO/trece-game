@@ -6,184 +6,62 @@
 
 // ══ SOUND ENGINE (Web Audio API) ══
 const SFX=(()=>{
-  let ctx=null;
+  let ctx=null,out=null,verb=null;
   function getCtx(){
-    if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
+    if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();build(ctx);}
     if(ctx.state==='suspended')ctx.resume();
     return ctx;
   }
+  // Rantai output: EQ hangat -> kompresor -> speaker, plus reverb ruangan pendek
+  function build(ac){
+    out=ac.createGain();out.gain.value=0.9;
+    const warm=ac.createBiquadFilter();warm.type='highshelf';warm.frequency.value=5500;warm.gain.value=-5;
+    const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=12;comp.ratio.value=3;comp.attack.value=0.005;comp.release.value=0.18;
+    out.connect(warm);warm.connect(comp);comp.connect(ac.destination);
+    const len=Math.floor(ac.sampleRate*0.8),ir=ac.createBuffer(2,len,ac.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
+    verb=ac.createConvolver();verb.buffer=ir;const vg=ac.createGain();vg.gain.value=0.22;verb.connect(vg);vg.connect(out);
+  }
   function play(fn){try{fn(getCtx());}catch(e){}}
-  function master(ac,vol=0.55){const g=ac.createGain();g.gain.value=vol;g.connect(ac.destination);return g;}
-  function osc(ac,freq,type,dur,vol,dest,t=0){
-    const o=ac.createOscillator(),g=ac.createGain();
-    o.type=type;o.frequency.value=freq;
-    g.gain.setValueAtTime(vol,ac.currentTime+t);
-    g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+t+dur);
-    o.connect(g);g.connect(dest);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+dur);
+  function bus(ac,vol=0.5,wet=0.25){const g=ac.createGain();g.gain.value=vol;g.connect(out);if(wet>0){const s=ac.createGain();s.gain.value=wet;g.connect(s);s.connect(verb);}return g;}
+  const rnd=(a=0.94,b=1.06)=>a+Math.random()*(b-a);
+  function tone(ac,d,f,type,t,dur,vol,att=0.006,f2=0){
+    const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;
+    o.type=type;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+dur);
+    g.gain.setValueAtTime(0.0001,n);g.gain.linearRampToValueAtTime(vol,n+att);g.gain.exponentialRampToValueAtTime(0.0001,n+dur);
+    o.connect(g);g.connect(d);o.start(n);o.stop(n+dur+0.02);
   }
-  function noise(ac,dur,vol,dest,t=0,hpFreq=0){
-    const buf=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate);
-    const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-    const src=ac.createBufferSource(),g=ac.createGain();
-    src.buffer=buf;
-    if(hpFreq>0){
-      const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=hpFreq;
-      src.connect(hp);hp.connect(g);
-    }else{src.connect(g);}
-    g.gain.setValueAtTime(vol,ac.currentTime+t);
-    g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+t+dur);
-    g.connect(dest);src.start(ac.currentTime+t);
+  function bell(ac,d,f,t,dur,vol){tone(ac,d,f,'sine',t,dur,vol,0.004);tone(ac,d,f*2.01,'sine',t,dur*0.6,vol*0.22,0.004);tone(ac,d,f*3.02,'sine',t,dur*0.35,vol*0.08,0.004);}
+  function nz(ac,d,t,dur,vol,type,freq,q=0.8,f2=0){
+    const len=Math.max(1,Math.floor(ac.sampleRate*dur)),b=ac.createBuffer(1,len,ac.sampleRate),a=b.getChannelData(0);
+    for(let i=0;i<len;i++)a[i]=Math.random()*2-1;
+    const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime+t;
+    s.buffer=b;f.type=type;f.frequency.setValueAtTime(freq,n);if(f2)f.frequency.exponentialRampToValueAtTime(f2,n+dur);f.Q.value=q;
+    g.gain.setValueAtTime(0.0001,n);g.gain.linearRampToValueAtTime(vol,n+0.004);g.gain.exponentialRampToValueAtTime(0.0001,n+dur);
+    s.connect(f);f.connect(g);g.connect(d);s.start(n);
   }
-  // Limiter / compressor untuk seluruh output — cegah clipping
-  function masterBus(ac,vol=0.55){
-    const comp=ac.createDynamicsCompressor();
-    comp.threshold.value=-18;comp.knee.value=6;comp.ratio.value=4;
-    comp.attack.value=0.003;comp.release.value=0.12;
-    comp.connect(ac.destination);
-    const g=ac.createGain();g.gain.value=vol;g.connect(comp);return g;
-  }
-
-  // ── Card deal thud: paper slap on felt ──
-  // Suara "slap" lembut = transient noise (filtered) + low thud
-  // Setiap kartu hanya 1 suara, tidak overlap dengan dirinya sendiri karena volume kecil
-  let _lastDealT = 0;
-  function cardDeal(){
-    play(ac=>{
-      const now=ac.currentTime;
-      // Debounce: jika dipanggil terlalu cepat (<25ms), skip — mencegah double/stacking
-      if(now - _lastDealT < 0.025) return;
-      _lastDealT = now;
-
-      const m=masterBus(ac,0.28);
-      // Transient "slap" noise — paper on felt
-      const buf=ac.createBuffer(1,Math.floor(ac.sampleRate*0.055),ac.sampleRate);
-      const d=buf.getChannelData(0);
-      for(let i=0;i<d.length;i++){
-        // Pink-ish noise with attack shape
-        const env=Math.pow(1-i/d.length,2.2);
-        d[i]=(Math.random()*2-1)*env;
-      }
-      const src=ac.createBufferSource();src.buffer=buf;
-      // Bandpass: paper sound lives in 800–4000 Hz
-      const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=0.7;
-      const g=ac.createGain();
-      g.gain.setValueAtTime(0.55,now);
-      g.gain.exponentialRampToValueAtTime(0.0001,now+0.055);
-      src.connect(bp);bp.connect(g);g.connect(m);
-      src.start(now);
-
-      // Subtle low thud (felt/table resonance)
-      const lo=ac.createOscillator(),lg=ac.createGain();
-      lo.type='sine';lo.frequency.setValueAtTime(110,now);
-      lo.frequency.exponentialRampToValueAtTime(55,now+0.06);
-      lg.gain.setValueAtTime(0.3,now);
-      lg.gain.exponentialRampToValueAtTime(0.0001,now+0.07);
-      lo.connect(lg);lg.connect(m);lo.start(now);lo.stop(now+0.07);
-    });
-  }
-
-  // ── Shuffle: riffle sound ──
-  let _lastShufT = 0;
-  function shuffle(){
-    play(ac=>{
-      const now=ac.currentTime;
-      if(now - _lastShufT < 0.08) return;
-      _lastShufT = now;
-      const m=masterBus(ac,0.22);
-      // Short noise burst — high-pass filtered (paper riffle character)
-      const buf=ac.createBuffer(1,Math.floor(ac.sampleRate*0.09),ac.sampleRate);
-      const d=buf.getChannelData(0);
-      for(let i=0;i<d.length;i++){
-        const env=Math.sin((i/d.length)*Math.PI);
-        d[i]=(Math.random()*2-1)*env;
-      }
-      const src=ac.createBufferSource();src.buffer=buf;
-      const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=2200;
-      const g=ac.createGain();
-      g.gain.setValueAtTime(0.6,now);
-      g.gain.exponentialRampToValueAtTime(0.0001,now+0.09);
-      src.connect(hp);hp.connect(g);g.connect(m);
-      src.start(now);
-    });
-  }
-
+  // Kartu menyentuh felt: usapan kertas + hentakan rendah, sedikit bervariasi tiap kali
+  function slap(ac,vol,pitch=1){const m=bus(ac,1,0.1);nz(ac,m,0,0.06,vol,'bandpass',2400*pitch,0.9);nz(ac,m,0,0.03,vol*0.5,'highpass',5000);tone(ac,m,120*pitch,'sine',0,0.07,vol*0.55,0.003,55);}
+  let _dealT=0,_shufT=0;
+  function cardDeal(){play(ac=>{const n=ac.currentTime;if(n-_dealT<0.025)return;_dealT=n;slap(ac,0.30*rnd(.85,1.1),rnd());});}
+  function shuffle(){play(ac=>{const n=ac.currentTime;if(n-_shufT<0.08)return;_shufT=n;const m=bus(ac,0.5,0.15);for(let i=0;i<5;i++)nz(ac,m,i*0.018,0.05,0.16,'bandpass',3200*rnd(.9,1.1),1.1);});}
   return{
-    cardSelect(){play(ac=>{const m=masterBus(ac,0.28);osc(ac,900,'sine',0.06,0.35,m);osc(ac,1200,'sine',0.04,0.12,m,0.025);});},
-    cardDeselect(){play(ac=>{const m=masterBus(ac,0.18);osc(ac,680,'sine',0.055,0.25,m);});},
-    // Suara deal kartu — paper slap satisfying
-    cardDeal,
-    // Suara shuffle — riffle
-    shuffle,
-    cardPlay(){play(ac=>{const m=masterBus(ac,0.42);noise(ac,0.04,0.55,m,0,800);osc(ac,300,'triangle',0.11,0.45,m,0.01);osc(ac,160,'sine',0.16,0.35,m,0.02);});},
-    skip(){play(ac=>{const m=masterBus(ac,0.22);const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(480,ac.currentTime);o.frequency.exponentialRampToValueAtTime(140,ac.currentTime+0.18);g.gain.setValueAtTime(0.38,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+0.18);o.connect(g);g.connect(m);o.start();o.stop(ac.currentTime+0.18);});},
-    bomb(){play(ac=>{const m=masterBus(ac,0.6);osc(ac,58,'sine',0.5,0.85,m);osc(ac,88,'sawtooth',0.28,0.45,m,0.01);noise(ac,0.12,0.75,m,0,0);osc(ac,750,'square',0.07,0.35,m);osc(ac,1500,'square',0.04,0.18,m,0.01);});},
-    yourTurn(){play(ac=>{
-      const m=masterBus(ac,0.34);
-      const now=ac.currentTime;
-      // Dua ping pendek naik — karakter berbeda dari gameStart sweep
-      // Ping 1
-      const p1=ac.createOscillator(),p1g=ac.createGain();
-      p1.type='sine';p1.frequency.value=880;
-      p1g.gain.setValueAtTime(0.4,now);p1g.gain.exponentialRampToValueAtTime(0.0001,now+0.14);
-      p1.connect(p1g);p1g.connect(m);p1.start(now);p1.stop(now+0.14);
-      // Ping 2 — lebih tinggi, semangat
-      const p2=ac.createOscillator(),p2g=ac.createGain();
-      p2.type='sine';p2.frequency.value=1320;
-      p2g.gain.setValueAtTime(0.32,now+0.13);p2g.gain.exponentialRampToValueAtTime(0.0001,now+0.30);
-      p2.connect(p2g);p2g.connect(m);p2.start(now+0.13);p2.stop(now+0.30);
-    });},
-    playerFinish(){play(ac=>{const m=masterBus(ac,0.4);[523,659,784,1047].forEach((f,i)=>osc(ac,f,'sine',0.21,0.38,m,i*0.06));});},
-    win(){play(ac=>{const m=masterBus(ac,0.5);[523,659,784,1047,784,1047,1319].forEach((f,i)=>osc(ac,f,'sine',0.26,0.45,m,i*0.1));[330,415,523,659,523,659,880].forEach((f,i)=>osc(ac,f,'triangle',0.16,0.32,m,i*0.1+0.02));});},
-    lose(){play(ac=>{const m=masterBus(ac,0.36);[440,392,349,294].forEach((f,i)=>osc(ac,f,'sine',0.28,0.36,m,i*0.12));});},
-    pokerBombed(){play(ac=>{const m=masterBus(ac,0.65);noise(ac,0.18,0.95,m,0,0);osc(ac,52,'sine',0.6,0.85,m);osc(ac,105,'sawtooth',0.38,0.5,m,0.05);[750,550,370,180].forEach((f,i)=>osc(ac,f,'square',0.1,0.28,m,i*0.06));});},
-    newRound(){play(ac=>{const m=masterBus(ac,0.28);const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(200,ac.currentTime);o.frequency.exponentialRampToValueAtTime(500,ac.currentTime+0.22);g.gain.setValueAtTime(0.0001,ac.currentTime);g.gain.linearRampToValueAtTime(0.48,ac.currentTime+0.05);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+0.22);o.connect(g);g.connect(m);o.start();o.stop(ac.currentTime+0.22);});},
-    // gameStart: swoosh + warm thud — satu suara bersih, tidak bentrok dengan yourTurn
-    gameStart(){play(ac=>{
-      const m=masterBus(ac,0.52);
-      const now=ac.currentTime;
-
-      // 1) Swoosh naik — pitch sweep dari rendah ke tinggi
-      const sw=ac.createOscillator(),swg=ac.createGain();
-      sw.type='sine';
-      sw.frequency.setValueAtTime(160,now);
-      sw.frequency.exponentialRampToValueAtTime(1400,now+0.38);
-      swg.gain.setValueAtTime(0.0001,now);
-      swg.gain.linearRampToValueAtTime(0.55,now+0.06);
-      swg.gain.exponentialRampToValueAtTime(0.0001,now+0.38);
-      sw.connect(swg);swg.connect(m);sw.start(now);sw.stop(now+0.38);
-
-      // 2) Harmonic bawah — beri body
-      const sw2=ac.createOscillator(),sw2g=ac.createGain();
-      sw2.type='triangle';
-      sw2.frequency.setValueAtTime(120,now);
-      sw2.frequency.exponentialRampToValueAtTime(900,now+0.38);
-      sw2g.gain.setValueAtTime(0.0001,now);
-      sw2g.gain.linearRampToValueAtTime(0.22,now+0.08);
-      sw2g.gain.exponentialRampToValueAtTime(0.0001,now+0.38);
-      sw2.connect(sw2g);sw2g.connect(m);sw2.start(now);sw2.stop(now+0.38);
-
-      // 3) Impact thud saat sweep peak
-      const th=ac.createOscillator(),thg=ac.createGain();
-      th.type='sine';
-      th.frequency.setValueAtTime(220,now+0.34);
-      th.frequency.exponentialRampToValueAtTime(55,now+0.72);
-      thg.gain.setValueAtTime(0.0001,now+0.34);
-      thg.gain.linearRampToValueAtTime(0.7,now+0.36);
-      thg.gain.exponentialRampToValueAtTime(0.0001,now+0.72);
-      th.connect(thg);thg.connect(m);th.start(now+0.34);th.stop(now+0.72);
-
-      // 4) Sparkle noise singkat saat puncak
-      const buf=ac.createBuffer(1,Math.floor(ac.sampleRate*0.08),ac.sampleRate);
-      const bd=buf.getChannelData(0);
-      for(let i=0;i<bd.length;i++){const env=Math.sin((i/bd.length)*Math.PI);bd[i]=(Math.random()*2-1)*env;}
-      const sp=ac.createBufferSource(),spf=ac.createBiquadFilter(),spg=ac.createGain();
-      sp.buffer=buf;spf.type='highpass';spf.frequency.value=4000;
-      spg.gain.setValueAtTime(0.18,now+0.34);spg.gain.exponentialRampToValueAtTime(0.0001,now+0.42);
-      sp.connect(spf);spf.connect(spg);spg.connect(m);sp.start(now+0.34);
-    });},
-    ready(){play(ac=>{const m=masterBus(ac,0.32);osc(ac,660,'sine',0.12,0.36,m);osc(ac,880,'sine',0.1,0.32,m,0.08);});},
-    timerWarn(){play(ac=>{const m=masterBus(ac,0.26);osc(ac,440,'square',0.055,0.26,m);});},
-    timerTick(){play(ac=>{const m=masterBus(ac,0.22);osc(ac,580,'square',0.038,0.35,m);});}
+    cardSelect(){play(ac=>{const m=bus(ac,0.5,0.2),p=rnd(.97,1.03);tone(ac,m,1050*p,'sine',0,0.07,0.22);tone(ac,m,1580*p,'sine',0.012,0.06,0.09);});},
+    cardDeselect(){play(ac=>{const m=bus(ac,0.4,0.15);tone(ac,m,760,'sine',0,0.07,0.18,0.005,620);});},
+    cardDeal,shuffle,
+    cardPlay(){play(ac=>{slap(ac,0.5*rnd(.9,1.08),rnd(.95,1.05));const m=bus(ac,0.35,0.25);tone(ac,m,210,'triangle',0.008,0.14,0.2,0.006,120);});},
+    skip(){play(ac=>{const m=bus(ac,0.3,0.15);nz(ac,m,0,0.22,0.14,'lowpass',1400,0.6,350);tone(ac,m,330,'sine',0,0.2,0.08,0.01,230);});},
+    bomb(){play(ac=>{const m=bus(ac,0.75,0.35);tone(ac,m,92,'sine',0,0.7,0.85,0.004,34);nz(ac,m,0,0.35,0.55,'lowpass',900,0.7,120);tone(ac,m,60,'triangle',0.02,0.5,0.35,0.01,30);nz(ac,m,0,0.05,0.3,'highpass',2500);});},
+    yourTurn(){play(ac=>{const m=bus(ac,0.4,0.3);bell(ac,m,880,0,0.5,0.28);bell(ac,m,1318.5,0.14,0.6,0.24);});},
+    playerFinish(){play(ac=>{const m=bus(ac,0.42,0.35);[523.25,659.25,783.99,1046.5].forEach((f,i)=>bell(ac,m,f,i*0.08,0.6,0.22));});},
+    win(){play(ac=>{const m=bus(ac,0.5,0.4);[[523.25,0],[659.25,.11],[783.99,.22],[1046.5,.33],[1318.5,.5]].forEach(([f,t])=>bell(ac,m,f,t,0.9,0.24));tone(ac,m,261.6,'triangle',0.3,1.2,0.12,0.05);});},
+    lose(){play(ac=>{const m=bus(ac,0.35,0.35);[[392,0],[349.2,.16],[311.1,.32],[261.6,.5]].forEach(([f,t])=>tone(ac,m,f,'triangle',t,0.5,0.16,0.02));});},
+    pokerBombed(){play(ac=>{const m=bus(ac,0.85,0.45);tone(ac,m,80,'sine',0,1.1,0.9,0.004,28);nz(ac,m,0,0.6,0.6,'lowpass',1100,0.7,90);tone(ac,m,150,'triangle',0.05,0.9,0.3,0.02,45);nz(ac,m,0,0.06,0.35,'highpass',2200);bell(ac,m,196,0.35,1.4,0.1);});},
+    newRound(){play(ac=>{const m=bus(ac,0.4,0.3);for(let i=0;i<4;i++)nz(ac,m,i*0.025,0.05,0.12,'bandpass',3000,1);bell(ac,m,784,0.14,0.45,0.15);bell(ac,m,988,0.24,0.5,0.13);});},
+    gameStart(){play(ac=>{const m=bus(ac,0.5,0.45);[[261.6,0],[329.6,.12],[392,.24],[523.25,.36]].forEach(([f,t])=>{tone(ac,m,f,'triangle',t,1.1,0.2,0.03);bell(ac,m,f*2,t,0.8,0.1);});});},
+    ready(){play(ac=>{const m=bus(ac,0.4,0.25);bell(ac,m,659.25,0,0.35,0.22);bell(ac,m,880,0.09,0.4,0.2);});},
+    timerWarn(){play(ac=>{const m=bus(ac,0.3,0.1);tone(ac,m,620,'sine',0,0.09,0.18,0.004);});},
+    timerTick(){play(ac=>{const m=bus(ac,0.22,0.05);tone(ac,m,900,'sine',0,0.04,0.2,0.002,700);nz(ac,m,0,0.02,0.08,'bandpass',2600,1.5);});}
   };
 })();
 
