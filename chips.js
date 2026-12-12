@@ -339,32 +339,15 @@ function showChipFloat(delta, x, y){
 // ── Rekap chip di end modal ──
 function buildChipRecap(finished, players, deltas, mySlot){
   if(!finished || !finished.length) return '';
-  const rows = finished.map((pidx,rank)=>{
-    const p = players[pidx];
-    const delta = deltas[pidx] ?? 0;
-    const total = chipSession[p.id]?.chips ?? CHIP_START;
-    const isMe  = pidx === mySlot;
-    const bet   = playerBets[p.id] || currentBet;
-    const sign  = delta > 0 ? '+' : '';
-    const cls   = delta > 0 ? 'pos' : delta < 0 ? 'neg' : '';
-    const totalStyle = total < 0 ? ' style="color:var(--red,#e74c3c)"' : '';
-    const betLabel = p.isBot ? '' : `<span class="chip-recap-bet">(bet ${bet})</span>`;
-    return `<div class="chip-recap-row${isMe?' me':''}">
-      <span class="chip-recap-name">${p.name}${isMe?' ★':''} ${betLabel}</span>
-      <span class="chip-recap-delta ${cls}">${sign}${delta}</span>
-      <span class="chip-recap-total"${totalStyle}>= ${total.toLocaleString()}</span>
-    </div>`;
-  }).join('');
+  const me = players[mySlot]; if(!me) return '';
+  const delta = deltas[mySlot] ?? 0;
+  const total = chipSession[me.id]?.chips ?? CHIP_START;
+  const cls = delta > 0 ? 'pos' : delta < 0 ? 'neg' : '';
+  const sign = delta > 0 ? '+' : '';
   return `<div class="chip-recap">
-    <div class="chip-recap-title">💰 Rekap Ronde</div>
-    <div class="chip-recap-legend">
-      <span class="chip-recap-legend-item pos">🥇 +2×</span>
-      <span class="chip-recap-legend-item pos">🥈 +1×</span>
-      <span class="chip-recap-legend-item neg">🥉 −1×</span>
-      <span class="chip-recap-legend-item neg">💀 −2×</span>
-      <span style="font-size:10px;color:rgba(255,255,255,0.35);font-family:'JetBrains Mono',monospace;width:100%;text-align:center;margin-top:2px;">(dari taruhan sendiri)</span>
-    </div>
-    ${rows}
+    <span class="cr-l">Chip kamu</span>
+    <span class="cr-d ${cls}">${sign}${delta.toLocaleString('id-ID')}</span>
+    <span class="cr-t">Saldo ${total.toLocaleString('id-ID')}</span>
   </div>`;
 }
 

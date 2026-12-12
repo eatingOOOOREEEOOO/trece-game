@@ -193,3 +193,17 @@ html,body{background:var(--t-bg)}
 .t3-mini{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:40px;height:56px;border-radius:6px;background:#f4efe6;color:#1c1c1c;font:700 16px Georgia,serif;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .t3-mini.r{color:#a3333d}.t3-mini i{font-style:normal;font-size:15px;line-height:1}
 .t3-spy-s{font-size:12px;color:var(--t-muted);margin-top:12px}
+/* Akhir game: ringkas */
+#endModal .modal{width:min(560px,calc(100vw - 32px));grid-template-columns:1fr 210px;grid-template-areas:"t c" "l c" "l b";row-gap:0}
+#endModal .modal-t{font-size:22px;margin-bottom:6px}
+#endModal .rlist{margin:0}
+#endModal .rlist li{padding:7px 0;font-size:15px}
+#endModal .rlist li span:last-child{font:500 12px 'Outfit',sans-serif!important;color:var(--t-muted)}
+#endModal .rcircle{width:28px;height:28px;font-size:14px}
+#endModal .chip-recap{display:flex;flex-direction:column;gap:4px;align-self:start;text-align:left;padding:14px 16px}
+#endModal .cr-l{font-size:12px;color:var(--t-muted)}
+#endModal .cr-d{font:600 30px Georgia,serif!important;color:var(--t-ivory)}
+#endModal .cr-d.pos{color:#9fc4a5}#endModal .cr-d.neg{color:#d98a8f}
+#endModal .cr-t{font-size:13px;color:var(--t-muted)}
+#endModal .modal>.btn{align-self:end}
+@media (max-width:560px){#endModal .modal{grid-template-columns:1fr;grid-template-areas:"t" "l" "c" "b";row-gap:12px}#endModal .modal>.btn{align-self:stretch}}

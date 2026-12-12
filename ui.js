@@ -469,7 +469,7 @@ function showEndModal(){
     <li class="ritem" style="animation-delay:${rank*0.08}s">
       <div class="rcircle" style="background:${clrs[rank]}18;color:${clrs[rank]};border:1px solid ${clrs[rank]}44">${medals[rank]}</div>
       <span style="color:${pidx===ms?'var(--neon)':'var(--gold3)'};flex:1">${G.players[pidx].name}${pidx===ms?' (Kamu)':''}</span>
-      <span style="font-size:9px;font-family:'JetBrains Mono',monospace;color:rgba(212,168,67,0.4)">${rank===0?'MENANG':rank===3?'KALAH':'#'+(rank+1)}</span>
+      <span style="font-size:9px;font-family:'JetBrains Mono',monospace;color:rgba(212,168,67,0.4)">${rank===0?'Menang':rank===3?'Kalah':'#'+(rank+1)}</span>
     </li>`).join('');
 
   const chipRecapHtml = buildChipRecap(G.finished, G.players, deltas, ms);
