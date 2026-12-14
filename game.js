@@ -227,7 +227,7 @@ function returnToLobby(){
   // Hide game, show lobby stepB — no reload, no re-login
   G=null;
   feltStackedCards=[];
-  document.getElementById('endModal').innerHTML='';
+  document.getElementById('endModal').innerHTML='';if(window.resetRlt)resetRlt();
   const lobby=document.getElementById('lobby');
   const game=document.getElementById('game');
   lobby.classList.remove('fade-out','gone');

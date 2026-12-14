@@ -274,7 +274,7 @@ function send(data){if(chan)chan.publish('m',JSON.stringify(data));}
 
 function broadcastLobby(){
   const realPlayers=lobbyPlayers.filter(p=>!p.isBot);
-  send({type:'lobby',realPlayers,readyIds:[...readyPlayers],gameHasStarted});
+  send({type:'lobby',realPlayers,readyIds:[...readyPlayers],gameHasStarted,rlt:window.RLT});
 }
 
 function handleMsg(msg){
@@ -311,11 +311,15 @@ function handleMsg(msg){
       // sync ready state
       if(d.readyIds)readyPlayers=new Set(d.readyIds);
       if(d.gameHasStarted!==undefined)gameHasStarted=d.gameHasStarted;
+      if(d.rlt&&window.setRlt)setRlt(d.rlt);
       const isMeIn=lobbyPlayers.find(p=>p.id===myId);
       if(isMeIn&&document.getElementById('stepB').style.display==='none')showStepB(gameHasStarted);
       else renderSlots();
       break;
     }
+    case 'rlt_spin':
+      if(window.rltHandle)rltHandle(d);
+      break;
     case 'leave': {
       if(!isHost)break;
       const rp=lobbyPlayers.filter(p=>p.id!==d.id&&!p.isBot);
