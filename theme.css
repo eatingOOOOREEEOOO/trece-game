@@ -211,7 +211,8 @@ html,body{background:var(--t-bg)}
 .rlt-ov{position:fixed;inset:0;z-index:210;display:grid;place-items:center;background:rgba(10,12,12,.78);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);font-family:'Outfit',sans-serif;color:var(--t-ivory)}
 .rlt-box{box-sizing:border-box;width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow:auto;padding:22px 26px;background:#121417;border:1px solid var(--t-line);border-radius:16px;box-shadow:0 30px 70px rgba(0,0,0,.5);display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;animation:tPop .45s cubic-bezier(.2,.8,.2,1) both}
 .rlt-wheelwrap{position:relative;width:min(280px,calc(100dvh - 76px));aspect-ratio:1;margin-top:10px}
-.rlt-wheel{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 10px 30px rgba(0,0,0,.5);will-change:transform}
+.rlt-disc{width:100%;height:100%;border-radius:50%;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5);contain:paint}
+.rlt-wheel{width:100%;height:100%;display:block;will-change:transform}
 .rlt-ptr{position:absolute;left:50%;top:-12px;width:0;height:0;margin-left:-12px;border-left:12px solid transparent;border-right:12px solid transparent;border-top:24px solid #b8945a;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
 .rlt-t{font:600 22px Georgia,serif;letter-spacing:.04em}
 .rlt-s{font-size:14px;color:var(--t-muted);margin:4px 0 14px}

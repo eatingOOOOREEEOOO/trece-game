@@ -51,7 +51,7 @@ function runSpin(d){
   if(d.k&&d.k===lastK)return;lastK=d.k;window.closeRlt();
   const items=d.items.slice(0,MAXN).map(x=>String(x).slice(0,MAXL)),n=items.length,a=360/n,idx=Math.max(0,Math.min(n-1,d.idx|0)),me=d.loserId===myId;
   const ov=el('div','rlt-ov');ov.id='rltModal';const box=el('div','rlt-box');
-  const wrap=el('div','rlt-wheelwrap'),cv=el('canvas','rlt-wheel');cv.width=cv.height=520;drawWheel(cv,items);wrap.append(cv,el('div','rlt-ptr'));
+  const wrap=el('div','rlt-wheelwrap'),disc=el('div','rlt-disc'),cv=el('canvas','rlt-wheel');cv.width=cv.height=520;drawWheel(cv,items);disc.appendChild(cv);wrap.append(disc,el('div','rlt-ptr'));
   const right=el('div'),res=el('div','rlt-res','Memutar…'),btn=el('button','rlt-btn','Tutup');btn.style.visibility='hidden';btn.onclick=window.closeRlt;
   right.append(el('div','rlt-t','Roulette hukuman'),el('div','rlt-s',(me?'Kamu':String(d.loserName||'Pemain'))+' kena putar!'),res,btn);
   box.append(wrap,right);ov.appendChild(box);document.body.appendChild(ov);
